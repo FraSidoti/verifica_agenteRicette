@@ -1,101 +1,107 @@
 import streamlit as st
-from core.agent import get_chef_response
+import random
+from core.agent import chat_with_chef
 from langchain_community.chat_message_histories import StreamlitChatMessageHistory
 
-# --- CONFIGURAZIONE PAGINA ---
-st.set_page_config(page_title="Chef AI Italiano", layout="wide", page_icon="👨‍🍳")
+# 1. Configurazione Pagina
+st.set_page_config(page_title="Chef AI Italiano Agente", layout="wide", page_icon="👨‍🍳")
 
-history = StreamlitChatMessageHistory(key="chat_messages")
+# 2. Inizializzazione Memoria Chat
+history = StreamlitChatMessageHistory(key="chat_history")
 
+# 3. Inizializzazione Stato Dispensa (se non esiste)
 if "pantry" not in st.session_state:
-    st.session_state.pantry = {"ingredients": [], "preferences": [], "constraints": [], "people_count": 0}
-if "current_recipes" not in st.session_state:
-    st.session_state.current_recipes = None
+    st.session_state.pantry = {
+        "ingredients": [], 
+        "constraints": [], 
+        "people_count": 0
+    }
 
-# --- SIDEBAR ---
+# --- SIDEBAR: Visualizzazione Stato Agente ---
 with st.sidebar:
-    st.header("🧠 Stato dell'Agente")
+    st.title("🧠 Stato dell'Agente")
     
+    # Widget per il numero di persone
     p_count = st.session_state.pantry.get("people_count", 0)
-    st.metric("👥 Commensali", p_count if p_count > 0 else "Sconosciuto")
+    st.metric("👥 Numero Commensali", p_count if p_count > 0 else "Sconosciuto")
     
-    st.subheader("🛒 Ingredienti")
+    st.subheader("🛒 Dispensa Rilevata")
     for ing in st.session_state.pantry.get("ingredients", []):
         nome = ing.get("name") or ing.get("nome") or "Ingrediente"
         quantita = ing.get("amount") or ing.get("quantità") or "q.b."
-        pref = "⚠️" if ing.get("expiring_soon") else "✅"
-        st.write(f"{pref} **{nome}** ({quantita})")
+        scadenza = "⚠️ SCADENZA" if ing.get("expiring_soon") else "✅ OK"
+        st.write(f"- **{nome}** ({quantita}) | {scadenza}")
 
-    st.subheader("🚫 Vincoli & Allergie")
-    for v in st.session_state.pantry.get("constraints", []):
-        st.write(f"- {v}")
+    st.subheader("🚫 Vincoli & Salute")
+    vincoli = st.session_state.pantry.get("constraints", [])
+    if not vincoli:
+        st.write("_Nessun vincolo rilevato_")
+    else:
+        for c in vincoli:
+            st.write(f"- {c}")
     
     st.divider()
-    if st.button("🗑️ Reset"):
+    if st.button("🗑️ Svuota Dispensa e Reset"):
         history.clear()
-        st.session_state.current_recipes = None
-        st.session_state.pantry = {"ingredients": [], "preferences": [], "constraints": [], "people_count": 0}
+        st.session_state.pantry = {"ingredients": [], "constraints": [], "people_count": 0}
         st.rerun()
 
-# --- MAIN UI ---
+# --- INTERFACCIA CHAT PRINCIPALE ---
 st.title("👨‍🍳 Lo Chef Agente Italiano")
+st.markdown("Identificheremo insieme gli ingredienti e le esigenze per il tuo menu perfetto.")
 
+# Visualizzazione dei messaggi precedenti
 for msg in history.messages:
     with st.chat_message(msg.type):
         st.write(msg.content)
 
-# Visualizzazione Ricette (Senza Immagini)
-if st.session_state.current_recipes:
-    st.divider()
-    st.subheader("🍽️ Le mie proposte della tradizione italiana")
-    
-    cols = st.columns(3)
-    recipes_list = st.session_state.current_recipes[:3]
-    
-    for i, recipe in enumerate(recipes_list):
-        with cols[i]:
-            if isinstance(recipe, dict):
-                nome = recipe.get("nome", "Ricetta Italiana")
-                tempo = recipe.get("tempo", "N/A")
-                preparazione = recipe.get("preparazione", "Dettagli non forniti.")
-                ingredienti = recipe.get("ingredienti_dettagli", [])
-            else:
-                nome = str(recipe)
-                tempo = "N/A"
-                preparazione = "Chiedi i dettagli per la preparazione!"
-                ingredienti = []
-
-            # Visualizzazione testuale pulita
-            st.markdown(f"### 🍝 {nome}")
-            st.info(f"⏱️ **Tempo:** {tempo}")
-            
-            with st.expander("📝 Ingredienti necessari"):
-                if ingredienti:
-                    for item in ingredienti:
-                        st.write(f"- {item}")
-                else:
-                    st.write("Dosi non specificate.")
-            
-            with st.expander("👨‍🍳 Preparazione"):
-                st.write(preparazione)
-    st.divider()
-
-if prompt := st.chat_input("Scrivi qui allo Chef..."):
+# Input Utente
+if prompt := st.chat_input("Rispondi allo Chef..."):
+    # Mostra messaggio utente
     st.chat_message("human").write(prompt)
     
+    # Genera risposta assistente
     with st.chat_message("assistant"):
-        with st.spinner("Lo Chef sta scrivendo..."):
-            response_data = get_chef_response(prompt, history.messages, st.session_state.pantry)
+        with st.spinner("Lo Chef sta analizzando..."):
+            # Chiamata alla logica dell'agente (core/agent.py)
+            res = chat_with_chef(prompt, history.messages, st.session_state.pantry)
             
-            st.session_state.pantry = response_data.get("new_pantry_state", st.session_state.pantry)
+            # AGGIORNAMENTO STATO DISPENSA
+            new_updates = res.get("pantry_updates", {})
             
-            if response_data.get("ready_to_propose") and "recipes" in response_data:
-                st.session_state.current_recipes = response_data["recipes"]
-            else:
-                st.session_state.current_recipes = None
+            # Aggiorniamo il numero di persone se rilevato
+            if new_updates.get("people_count", 0) > 0:
+                st.session_state.pantry["people_count"] = new_updates["people_count"]
             
-            answer = response_data.get("message", "")
+            # Aggiorniamo ingredienti e vincoli
+            if new_updates.get("ingredients"):
+                st.session_state.pantry["ingredients"] = new_updates["ingredients"]
+            if new_updates.get("constraints"):
+                st.session_state.pantry["constraints"] = new_updates["constraints"]
+
+            # Mostra risposta testuale
+            answer = res.get("message", "Interessante, dimmi di più.")
             st.write(answer)
+            
+            # Aggiunta alla memoria
             history.add_user_message(prompt)
             history.add_ai_message(answer)
+
+            # MOSTRA LE RICETTE SE L'AGENTE È PRONTO
+            if res.get("ready_to_propose") and "recipes" in res:
+                st.divider()
+                st.subheader("🍽️ Le mie 3 proposte della tradizione italiana")
+                cols = st.columns(3)
+                for i, r in enumerate(res["recipes"][:3]):
+                    with cols[i]:
+                        st.success(f"### {r.get('nome', 'Ricetta')}")
+                        st.write(f"⏱️ **Tempo:** {r.get('tempo', 'N/A')}")
+                        with st.expander("🛒 Ingredienti"):
+                            for item in r.get('ingredienti_con_dosi', []):
+                                st.write(f"- {item}")
+                        with st.expander("👨‍🍳 Preparazione"):
+                            st.write(r.get('preparazione', "Dettagli non forniti."))
+                st.divider()
+            
+            # Refresh per aggiornare la sidebar
             st.rerun()

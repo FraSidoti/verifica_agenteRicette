@@ -1,7 +1,6 @@
 streamlit
-langchain
+langchain>=0.2.0
 langchain-community
 langchain-groq
+duckduckgo-search
 python-dotenv
-beautifulsoup4
-requests

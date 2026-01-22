@@ -1,42 +1,45 @@
-import os
-import json
+import os, json, re
 from dotenv import load_dotenv
 from langchain_groq import ChatGroq
+from langchain.agents import AgentExecutor, create_tool_calling_agent
 from core.prompts import CHAT_PROMPT
+from utils.scraper import cerca_ricette_italiane_reali
 
 load_dotenv()
 
-# Inizializzazione con JSON MODE attivato
 llm = ChatGroq(
     temperature=0.1, 
     model_name="llama-3.3-70b-versatile", 
-    groq_api_key=os.getenv("GROQ_API_KEY"),
-    model_kwargs={"response_format": {"type": "json_object"}} # OBBLIGA IL JSON
+    groq_api_key=os.getenv("GROQ_API_KEY")
 )
 
-def get_chef_response(user_input, session_history, current_pantry):
-    chain = CHAT_PROMPT | llm
-    
+tools = [cerca_ricette_italiane_reali]
+agent = create_tool_calling_agent(llm, tools, CHAT_PROMPT)
+executor = AgentExecutor(agent=agent, tools=tools, verbose=True, handle_parsing_errors=True)
+
+def chat_with_chef(user_input, history, current_pantry):
     try:
-        response = chain.invoke({
+        response = executor.invoke({
             "input": str(user_input),
-            "history": session_history,
+            "history": history,
             "pantry_state": json.dumps(current_pantry)
         })
+        output = response["output"].strip()
         
-        raw_content = response.content.strip()
+        # Estrazione JSON pulita
+        match = re.search(r'\{.*\}', output, re.DOTALL)
+        if match:
+            return json.loads(match.group())
         
-        # Debug nel terminale (così vedi cosa risponde lo chef)
-        print(f"--- RAW RESPONSE ---\n{raw_content}\n--------------------")
-            
-        parsed_json = json.loads(raw_content)
-        return parsed_json
-
-    except Exception as e:
-        print(f"--- ERRORE TECNICO ---\n{str(e)}\n--------------------")
+        # Se non è JSON, lo Chef sta parlando a braccio: accettiamolo ma forziamo lo stato
         return {
-            "message": "Scusami, ho avuto un problema tecnico nel comporre il menu. Puoi ripetere l'ultima informazione?", 
-            "new_pantry_state": current_pantry,
-            "ready_to_propose": False,
-            "recipes": []
+            "message": output,
+            "pantry_updates": current_pantry,
+            "ready_to_propose": False
+        }
+    except Exception as e:
+        return {
+            "message": "Interessante. Oltre a quello che mi hai detto, hai degli aromi come aglio, cipolla o erbe aromatiche?", 
+            "pantry_updates": current_pantry, 
+            "ready_to_propose": False
         }

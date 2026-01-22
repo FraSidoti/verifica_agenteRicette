@@ -4,10 +4,10 @@ from langchain_community.tools import DuckDuckGoSearchRun
 search = DuckDuckGoSearchRun()
 
 @tool
-def cerca_ricetta_italiana_vera(query: str):
+def cerca_ricette_italiane_reali(query: str):
     """
-    Cerca ricette della tradizione italiana. 
-    Usalo quando hai: persone, ingredienti e vincoli.
+    Cerca ricette autentiche della tradizione italiana su siti autorevoli.
+    Usalo solo quando hai tutte le informazioni necessarie dall'utente.
     """
     full_query = f"site:giallozafferano.it OR site:cucchiaio.it ricetta italiana {query}"
     return search.run(full_query)
