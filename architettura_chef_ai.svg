@@ -1,0 +1,111 @@
+<svg width="1000" height="700" xmlns="http://www.w3.org/2000/svg">
+  <!-- Sfondo -->
+  <rect width="1000" height="700" fill="#f8f9fa" rx="10" ry="10"/>
+  
+  <!-- Titolo -->
+  <text x="500" y="40" font-family="Arial" font-size="24" font-weight="bold" text-anchor="middle" fill="#333">Architettura dell'Agente Chef AI (LangChain + Groq)</text>
+
+  <!-- Box: Utente -->
+  <rect x="50" y="100" width="120" height="60" rx="5" fill="#e9ecef" stroke="#333" stroke-width="2"/>
+  <text x="110" y="135" font-family="Arial" font-size="14" text-anchor="middle" font-weight="bold">UTENTE</text>
+
+  <!-- Box: Streamlit UI (app.py) -->
+  <rect x="250" y="100" width="180" height="100" rx="5" fill="#ff4b4b" fill-opacity="0.1" stroke="#ff4b4b" stroke-width="2"/>
+  <text x="340" y="130" font-family="Arial" font-size="14" text-anchor="middle" font-weight="bold" fill="#ff4b4b">Streamlit UI (app.py)</text>
+  <text x="340" y="155" font-family="Arial" font-size="12" text-anchor="middle">Gestione Chat &amp; Sidebar</text>
+
+  <!-- Box: Session State (Pantry/Memory) -->
+  <rect x="250" y="250" width="180" height="80" rx="5" fill="#f1f3f5" stroke="#495057" stroke-dasharray="5,5"/>
+  <text x="340" y="280" font-family="Arial" font-size="12" text-anchor="middle" font-weight="bold">Session State</text>
+  <text x="340" y="300" font-family="Arial" font-size="11" text-anchor="middle">(Dispensa, Persone, Vincoli)</text>
+
+  <!-- Box: Agent Core (agent.py) -->
+  <rect x="520" y="100" width="220" height="150" rx="5" fill="#4dabf7" fill-opacity="0.1" stroke="#228be6" stroke-width="2"/>
+  <text x="630" y="130" font-family="Arial" font-size="14" text-anchor="middle" font-weight="bold" fill="#228be6">Agent Core (agent.py)</text>
+  <text x="630" y="155" font-family="Arial" font-size="12" text-anchor="middle">AgentExecutor</text>
+  <rect x="535" y="175" width="190" height="60" rx="3" fill="#fff" stroke="#228be6" stroke-width="1"/>
+  <text x="630" y="195" font-family="Arial" font-size="11" text-anchor="middle" font-weight="bold">PROMPT (prompts.py)</text>
+  <text x="630" y="210" font-family="Arial" font-size="10" text-anchor="middle">System Message + history</text>
+  <text x="630" y="225" font-family="Arial" font-size="10" text-anchor="middle">+ agent_scratchpad</text>
+
+  <!-- Box: LLM Groq -->
+  <rect x="800" y="100" width="180" height="100" rx="5" fill="#f59f00" fill-opacity="0.1" stroke="#f59f00" stroke-width="2"/>
+  <text x="890" y="130" font-family="Arial" font-size="14" text-anchor="middle" font-weight="bold" fill="#f59f00">LLM (GROQ)</text>
+  <text x="890" y="155" font-family="Arial" font-size="11" text-anchor="middle">llama-3.3-70b-versatile</text>
+  <text x="890" y="175" font-family="Arial" font-size="10" text-anchor="middle" font-style="italic">Reasoning Engine</text>
+
+  <!-- Box: Tools (scraper.py) -->
+  <rect x="520" y="350" width="220" height="80" rx="5" fill="#51cf66" fill-opacity="0.1" stroke="#40c057" stroke-width="2"/>
+  <text x="630" y="380" font-family="Arial" font-size="14" text-anchor="middle" font-weight="bold" fill="#40c057">Tools (scraper.py)</text>
+  <text x="630" y="405" font-family="Arial" font-size="11" text-anchor="middle">cerca_ricette_italiane_reali</text>
+
+  <!-- Box: Internet -->
+  <rect x="800" y="350" width="180" height="80" rx="5" fill="#ced4da" stroke="#333" stroke-width="1"/>
+  <text x="890" y="395" font-family="Arial" font-size="14" text-anchor="middle" font-weight="bold">INTERNET</text>
+  <text x="890" y="415" font-family="Arial" font-size="10" text-anchor="middle">DuckDuckGo / GialloZafferano</text>
+
+  <!-- Frecce e Flusso -->
+  <!-- 1. Input Utente -->
+  <path d="M 170 130 L 240 130" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <circle cx="205" cy="115" r="10" fill="#333"/><text x="205" y="119" font-family="Arial" font-size="10" fill="#fff" text-anchor="middle">1</text>
+  <text x="205" y="150" font-family="Arial" font-size="10" text-anchor="middle">Input Testo</text>
+
+  <!-- 2. Aggiornamento Stato UI -->
+  <path d="M 340 200 L 340 240" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <circle cx="355" cy="225" r="10" fill="#333"/><text x="355" y="229" font-family="Arial" font-size="10" fill="#fff" text-anchor="middle">2</text>
+  <text x="280" y="225" font-family="Arial" font-size="10" text-anchor="middle">Sync Stato</text>
+
+  <!-- 3. Chiamata Agente -->
+  <path d="M 430 130 L 510 130" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <circle cx="470" cy="115" r="10" fill="#333"/><text x="470" y="119" font-family="Arial" font-size="10" fill="#fff" text-anchor="middle">3</text>
+  <text x="470" y="150" font-family="Arial" font-size="10" text-anchor="middle">Invoke Agent</text>
+
+  <!-- 4. Iniezione Prompt -->
+  <path d="M 630 250 L 630 150" stroke="#228be6" stroke-width="1" fill="none" opacity="0.5"/>
+  <text x="670" y="270" font-family="Arial" font-size="10" fill="#228be6">4. Iniezione Prompt Sistema</text>
+
+  <!-- 5. Chiamata LLM -->
+  <path d="M 740 130 L 790 130" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <circle cx="765" cy="115" r="10" fill="#333"/><text x="765" y="119" font-family="Arial" font-size="10" fill="#fff" text-anchor="middle">5</text>
+  <text x="765" y="150" font-family="Arial" font-size="10" text-anchor="middle">Reasoning</text>
+
+  <!-- 6/7. Chiamata Tool -->
+  <path d="M 630 250 L 630 340" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <circle cx="615" cy="300" r="10" fill="#333"/><text x="615" y="304" font-family="Arial" font-size="10" fill="#fff" text-anchor="middle">6</text>
+  <text x="670" y="300" font-family="Arial" font-size="10" text-anchor="middle">Tool Call (Action)</text>
+
+  <!-- 8. Internet -->
+  <path d="M 740 390 L 790 390" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <circle cx="765" cy="375" r="10" fill="#333"/><text x="765" y="379" font-family="Arial" font-size="10" fill="#fff" text-anchor="middle">8</text>
+  <text x="765" y="410" font-family="Arial" font-size="10" text-anchor="middle">Web Search</text>
+
+  <!-- 9. Risultati al Core -->
+  <path d="M 520 390 C 480 390 480 175 520 175" stroke="#40c057" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <circle cx="480" cy="300" r="10" fill="#333"/><text x="480" y="304" font-family="Arial" font-size="10" fill="#fff" text-anchor="middle">9</text>
+  <text x="430" y="370" font-family="Arial" font-size="10" text-anchor="middle">Observation</text>
+
+  <!-- 10. Risposta Finale JSON -->
+  <path d="M 520 200 L 430 200" stroke="#228be6" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <circle cx="475" cy="215" r="10" fill="#333"/><text x="475" y="219" font-family="Arial" font-size="10" fill="#fff" text-anchor="middle">10</text>
+  <text x="475" y="195" font-family="Arial" font-size="10" text-anchor="middle">Structured JSON</text>
+
+  <!-- 11. Output Utente -->
+  <path d="M 250 170 L 170 170" stroke="#333" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <circle cx="210" cy="185" r="10" fill="#333"/><text x="210" y="189" font-family="Arial" font-size="10" fill="#fff" text-anchor="middle">11</text>
+  <text x="210" y="165" font-family="Arial" font-size="10" text-anchor="middle">Display Recipes</text>
+
+  <!-- Markers per frecce -->
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#333" />
+    </marker>
+  </defs>
+
+  <!-- Legenda Prompt -->
+  <rect x="50" y="550" width="900" height="120" rx="10" fill="#fff" stroke="#dee2e6"/>
+  <text x="70" y="575" font-family="Arial" font-size="14" font-weight="bold">Legenda Flusso:</text>
+  <text x="70" y="595" font-family="Arial" font-size="12">1-2: L'utente scrive; la UI aggiorna lo stato locale (dispensa/vincoli).</text>
+  <text x="70" y="615" font-family="Arial" font-size="12">3-5: L'Agente riceve lo stato + prompt (core/prompts.py) e chiede a Groq (llama-3.3-70b-versatile) cosa fare.</text>
+  <text x="70" y="635" font-family="Arial" font-size="12">6-9: Se mancano ricette, l'agente usa il Tool Scraper per cercare su Internet. Il risultato torna nel "scratchpad".</text>
+  <text x="70" y="655" font-family="Arial" font-size="12">10-11: L'agente formatta la risposta finale in JSON; la UI aggiorna la Sidebar e mostra le 3 ricette.</text>
+</svg>
